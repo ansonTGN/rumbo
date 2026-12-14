@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rumbo · Buscador de empleo</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="lucide.min.js"></script>
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <button id="home"><img src="mark.svg" width="38" alt="" />Rumbo</button
+        ><button id="searchTab" class="active">
+          <i data-lucide="compass"></i>Buscar</button
+        ><button id="savedTab">
+          <i data-lucide="bookmark"></i>Guardadas
+          <span id="count">0</span></button
+        ><button id="help">
+          <i data-lucide="circle-help"></i><span>Cómo funciona</span>
+        </button>
+      </nav>
+    </header>
+    <main>
+      <section id="search">
+        <div class="hero">
+          <canvas id="map" aria-hidden="true"></canvas>
+          <div class="intro">
+            <small><b></b> BUSCADOR DE EMPLEO</small>
+            <h1>Tu próximo <em>destino.</em></h1>
+            <p>
+              Encuentra ofertas que encajan con tu experiencia y tus
+              preferencias.
+            </p>
+          </div>
+        </div>
+        <div class="grid">
+          <article>
+            <h2><i data-lucide="file-user"></i> Tu currículum</h2>
+            <input type="file" id="file" hidden accept=".pdf,application/pdf" />
+            <button id="drop">
+              <span class="upload"><i data-lucide="cloud-upload"></i></span
+              ><strong id="filename">Arrastra tu CV aquí</strong
+              ><span id="filehint">PDF de hasta 10 MB</span
+              ><span class="pick" id="pick">Seleccionar archivo</span>
+            </button>
+            <div id="skillsBox" hidden>
+              <label for="skills">Competencias · separa con comas</label
+              ><textarea rows="3" id="skills"></textarea
+              ><button id="clear">Quitar CV</button>
+            </div>
+            <div class="privacy">
+              <i data-lucide="shield-check"></i>Tu CV se procesa solo en este
+              dispositivo.
+            </div>
+          </article>
+          <article>
+            <h2><i data-lucide="sliders-horizontal"></i> Preferencias</h2>
+            <label for="role"
+              >Puesto o palabras clave <span>Opcional</span></label
+            >
+            <div class="field">
+              <i data-lucide="briefcase-business"></i
+              ><input
+                id="role"
+                maxlength="160"
+                placeholder="Ej. Analista de datos, SAP"
+              />
+            </div>
+            <label for="place">Ubicación preferida</label>
+            <div class="field">
+              <i data-lucide="map-pin"></i
+              ><input
+                id="place"
+                maxlength="150"
+                value="Tarragona, Barcelona"
+                placeholder="Ciudad o país"
+              />
+            </div>
+            <fieldset>
+              <legend>Modalidad</legend>
+              <div class="modes">
+                <label
+                  ><input
+                    type="radio"
+                    name="mode"
+                    value=""
+                    checked
+                  />Todas</label
+                ><label
+                  ><input
+                    type="radio"
+                    name="mode"
+                    value="Presencial"
+                  />Presencial</label
+                ><label
+                  ><input
+                    type="radio"
+                    name="mode"
+                    value="Híbrido"
+                  />Híbrido</label
+                ><label
+                  ><input
+                    type="radio"
+                    name="mode"
+                    value="Remoto"
+                  />Remoto</label
+                >
+              </div>
+            </fieldset>
+            <button class="primary" id="go">
+              <i data-lucide="search"></i> Buscar ofertas
+            </button>
+          </article>
+        </div>
+        <p role="status" id="status"></p>
+        <aside>
+          <div class="caption">Equipo de agentes</div>
+          <div class="agents">
+            <div>
+              <i data-lucide="scan-text"></i>
+              <div>
+                Analista de CV<span id="a">Identifica competencias</span>
+              </div>
+            </div>
+            <i data-lucide="chevron-right"></i>
+            <div>
+              <i data-lucide="radar"></i>
+              <div>Explorador<span id="b">Consulta 7 empresas</span></div>
+            </div>
+            <i data-lucide="chevron-right"></i>
+            <div>
+              <i data-lucide="list-checks"></i>
+              <div>Evaluador<span id="c">Ordena por afinidad</span></div>
+            </div>
+          </div>
+        </aside>
+      </section>
+      <section id="results" hidden>
+        <button id="back">
+          <i data-lucide="arrow-left"></i>Editar búsqueda
+        </button>
+        <h2 id="heading"></h2>
+        <p id="info"></p>
+        <div id="filters">
+          <input
+            type="search"
+            id="filter"
+            placeholder="Filtrar por empresa, puesto o lugar"
+            aria-label="Filtrar"
+          /><label
+            ><input type="checkbox" id="near" /> Solo ubicaciones
+            preferidas</label
+          >
+        </div>
+        <div id="list"></div>
+        <button id="more" class="pick">Ver más ofertas</button>
+      </section>
+    </main>
+    <dialog id="guide">
+      <button id="close" aria-label="Cerrar"><i data-lucide="x"></i></button>
+      <h2>Cómo funciona Rumbo</h2>
+      <p>
+        <strong>1. Revisa tu perfil.</strong> El analista lee el texto del PDF y
+        reconoce términos en español e inglés. Puedes editar la lista o buscar
+        directamente con palabras clave separadas por comas. Para documentos
+        escaneados necesitas OCR previo.
+      </p>
+      <p>
+        <strong>2. Define tus preferencias.</strong> La ubicación suma puntos.
+        La modalidad excluye ofertas que no la indican. Comprueba los países
+        admitidos para el teletrabajo.
+      </p>
+      <p>
+        <strong>3. Explora las ofertas.</strong> Consultamos Applus IDIADA, SGS
+        y Bosch en España, y los portales internacionales de Cabify, Elastic,
+        Canonical y Grafana Labs. La cobertura es parcial y los datos pueden
+        estar en caché.
+      </p>
+      <p>
+        <strong>4. Interpreta la afinidad.</strong> Los agentes usan reglas
+        locales. Cada término coincidente suma 9 puntos (hasta 45), con 15 extra
+        si figura en el título (hasta 30), 15 por ubicación y 10 por palabra
+        clave solicitada en el título. La puntuación no predice la contratación.
+      </p>
+      <p>
+        Solo se guardan en este navegador las ofertas que marques. El CV y las
+        preferencias se descartan al recargar. Comprueba los requisitos y la
+        vigencia en la página de la empresa.
+      </p>
+    </dialog>
+  </body>
+</html>

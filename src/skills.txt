@@ -1,0 +1,88 @@
+Rust
+Python
+JavaScript
+TypeScript
+Java
+C++
+C#
+Go|golang
+PHP
+Kotlin
+Swift
+SQL
+PostgreSQL
+Oracle
+Excel
+Power BI|PowerBI
+Tableau
+SAP|S/4HANA
+ERP
+Linux
+Docker
+Kubernetes|k8s
+AWS
+Azure
+GCP|google cloud
+React
+Angular
+Node.js|nodejs
+DevOps
+Backend|back end
+Frontend|front end
+Full Stack|fullstack
+Software
+Cloud|nube
+Redes|networking
+Ciberseguridad|cybersecurity|cyber security|information security|seguridad informática
+Datos|data|dades
+Machine Learning|aprendizaje automático
+IA|AI|inteligencia artificial|artificial intelligence
+LLM|LLMs
+PyTorch
+TensorFlow
+Analítica|analytics
+Estadística|statistics
+Ingeniería|ingeniero|ingeniera|engineering|engineer|enginyer
+Industrial|industria|manufacturing
+Automatización|automation
+Mantenimiento|maintenance
+Mecánica|mechanical
+Electrónica|electronics
+Electricidad|electrical
+Automoción|automotive
+Energía|energy
+Química|chemical
+Logística|logistics|supply chain|cadena de suministro
+Almacén|almacenes|warehouse|warehousing
+Inventario|inventarios|inventory
+Compras|procurement|purchasing
+Operaciones|operations
+Producción|production
+Calidad|quality
+Proyectos|projects|project management|project manager|gestión de proyectos
+Consultoría|consulting|consultant|consultor
+Auditoría|audit
+Prevención de riesgos|PRL|HSE
+Medio ambiente|environmental
+Sostenibilidad|sustainability
+Laboratorio|laboratory
+Construcción|construction
+Arquitectura|architecture
+Marketing
+Ventas|sales|comercial
+Diseño|design|designer
+UX
+UI
+Producto|product
+Contabilidad|accounting
+Finanzas|finance|financial
+Recursos humanos|human resources|rrhh
+Administración|administrativo|administrativa|administration
+Atención al cliente|customer service|customer support
+Formación|training
+Investigación|research
+Salud|healthcare
+Enfermería|nursing
+Educación|education
+Turismo|tourism
+Hostelería|hospitality
