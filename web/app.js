@@ -1,3 +1,4 @@
+import { linkedInURL, suggestTerms } from "./linkedin.js";
 import "./map.js";
 const $ = (id) => document.getElementById(id);
 const icons = () => lucide.createIcons();
@@ -31,9 +32,33 @@ async function agent(message) {
   return JSON.parse(answer);
 }
 function busy(value) {
-  for (const id of ["go", "drop", "clear", "savedTab"]) $(id).disabled = value;
+  for (const id of [
+    "go",
+    "drop",
+    "clear",
+    "savedTab",
+    "linked",
+    "linkedResults",
+    "refresh",
+    "back",
+    "home",
+    "searchTab",
+    "role",
+    "place",
+    "skills",
+  ])
+    $(id).disabled = value;
+  document
+    .querySelectorAll("[name=mode]")
+    .forEach((el) => (el.disabled = value));
 }
 function reset() {
+  previousSettings = undefined;
+  $("liQuery").value = "";
+  $("ad").value = "";
+  $("score").textContent = "";
+  lastSearch = undefined;
+  matches = [];
   $("skillsBox").hidden = true;
   $("skills").value = "";
   $("filename").textContent = "Arrastra tu CV aquí";
@@ -112,7 +137,7 @@ $("drop").ondrop = (e) => {
   $("drop").classList.remove("over");
   load(e.dataTransfer.files[0]);
 };
-$("go").onclick = async () => {
+function profile() {
   const skills = $("skills")
     .value.split(",")
     .map((s) => s.trim())
@@ -120,7 +145,85 @@ $("go").onclick = async () => {
   const role = $("role").value.trim(),
     place = $("place").value.trim(),
     mode = document.querySelector("[name=mode]:checked").value;
-  if (!skills.length && !/[\p{L}\p{N}]/u.test(role)) {
+  return { skills, role, place, mode };
+}
+let lastSearch, previousSettings;
+$("linked").onclick = $("linkedResults").onclick = () => {
+  const q = profile();
+  const settings = JSON.stringify(q);
+  if (settings !== previousSettings) {
+    previousSettings = settings;
+    $("liQuery").value = suggestTerms(q.role, q.skills).slice(0, 300);
+    const cities = q.place
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    $("cities").replaceChildren(
+      ...cities.map((city) => new Option(city, city)),
+    );
+    $("liPlace").value = cities[0] || "";
+    $("liMode").value = q.mode;
+    $("score").textContent = "";
+  }
+  $("linkedinDialog").showModal();
+};
+$("closeLinked").onclick = () => $("linkedinDialog").close();
+$("openLinked").onclick = () => {
+  if (!$("liQuery").value.trim()) {
+    $("liHint").textContent = "Escribe un puesto o una competencia.";
+    $("liQuery").focus();
+    return;
+  }
+  const url = linkedInURL(
+    $("liQuery").value,
+    $("liPlace").value,
+    $("liMode").value,
+    $("period").value,
+  );
+  window.open(url, "_blank", "noopener,noreferrer");
+  $("liHint").textContent =
+    "Comprueba los filtros en LinkedIn. Si no se abre, permite las ventanas emergentes para Rumbo.";
+};
+$("ad").oninput = () => ($("score").textContent = "");
+$("compare").onclick = async () => {
+  const q = profile();
+  const [title, ...lines] = $("ad").value.trim().split(/\r?\n/);
+  if (!title || (!q.skills.length && !q.role)) {
+    $("score").textContent =
+      "Necesitas el texto de una oferta y un CV o puesto en Rumbo.";
+    return;
+  }
+  try {
+    const [match] = await agent({
+      ...q,
+      mode: "",
+      jobs: [
+        {
+          title,
+          body: lines.join(" "),
+          location: "",
+          mode: "",
+          company: "LinkedIn",
+          url: "https://www.linkedin.com/jobs/",
+          date: "",
+        },
+      ],
+    });
+    $("score").textContent = match
+      ? match.score +
+        "/85 puntos por texto · " +
+        match.hits.join(", ") +
+        ". Sin valorar ubicación ni modalidad."
+      : "0/85 puntos por texto. No hay términos coincidentes.";
+  } catch {
+    $("score").textContent = "No se ha podido analizar la oferta.";
+  }
+};
+$("go").onclick = () => search(false);
+$("refresh").onclick = () => search(true);
+async function search(refresh) {
+  const query = refresh ? lastSearch : profile();
+  if (!query.skills.length && !/[\p{L}\p{N}]/u.test(query.role)) {
     $("status").textContent =
       "Selecciona un CV o escribe un puesto para comenzar.";
     $("role").focus();
@@ -131,43 +234,59 @@ $("go").onclick = async () => {
   $("b").textContent = "Consultando empresas…";
   $("c").textContent = "Esperando ofertas";
   $("go").textContent = "Buscando ofertas…";
+  if (refresh) {
+    $("info").textContent = "Consultando de nuevo las fuentes…";
+    $("list").replaceChildren();
+    $("more").hidden = true;
+    $("filters").hidden = true;
+    $("heading").textContent = "Actualizando ofertas…";
+  }
   try {
-    const res = await fetch("/.netlify/functions/jobs", {
+    const res = await fetch("/.netlify/functions/jobs?t=" + Date.now(), {
+      cache: "no-store",
       signal: AbortSignal.timeout(25000),
     });
     if (!res.ok) throw Error();
     const { jobs, failed, total, at } = await res.json();
     $("b").textContent = jobs.length + " ofertas consultadas";
     $("c").textContent = "Comparando perfil…";
-    matches = await agent({ jobs, skills, role, place, mode });
+    matches = await agent({ ...query, jobs });
+    lastSearch = query;
     $("c").textContent = matches.length + " coincidencias";
     info =
       jobs.length +
       " ofertas consultadas en " +
       (total - failed.length) +
-      " empresas · " +
+      " empresas · Consulta del " +
       new Date(at).toLocaleString("es-ES") +
       (failed.length ? " · Sin respuesta de " + failed.join(", ") : "");
-    openList(false);
+    openList(false, refresh);
   } catch {
-    $("status").textContent =
+    const error =
       "No se pudo completar la búsqueda. Comprueba la conexión e inténtalo de nuevo.";
+    if (refresh) {
+      matches = [];
+      $("heading").textContent = "Actualización interrumpida";
+      $("info").textContent = error;
+    } else $("status").textContent = error;
     $("b").textContent = "Consulta interrumpida";
     $("c").textContent = "Sin resultados nuevos";
   } finally {
     busy(false);
-    $("go").innerHTML = '<i data-lucide="search"></i> Buscar ofertas';
+    $("go").innerHTML = '<i data-lucide="search"></i> Buscar ofertas ahora';
     icons();
   }
-};
-function openList(savedOnly) {
+}
+function openList(savedOnly, refresh = false) {
+  $("actions").hidden = savedOnly;
+  $("filters").hidden = false;
   showingSaved = savedOnly;
   $("search").hidden = true;
   $("results").hidden = false;
   $("searchTab").classList.toggle("active", !savedOnly);
   $("savedTab").classList.toggle("active", savedOnly);
-  $("near").checked = false;
-  $("filter").value = "";
+  if (!refresh) $("near").checked = false;
+  if (!refresh) $("filter").value = "";
   limit = 12;
   $("near").parentElement.hidden = savedOnly;
   $("info").textContent = savedOnly

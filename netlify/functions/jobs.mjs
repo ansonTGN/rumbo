@@ -62,7 +62,11 @@ export default async function handler(req) {
         : "https://boards-api.greenhouse.io/v1/boards/" +
           id +
           "/jobs?content=true";
-      const response = await fetch(url, { signal: AbortSignal.timeout(10500) });
+      const response = await fetch(url, {
+        cache: "no-store",
+        headers: { "Cache-Control": "no-cache" },
+        signal: AbortSignal.timeout(10500),
+      });
       if (!response.ok) throw Error("Fuente no disponible");
       return normalize(id, await response.json());
     }),
@@ -76,10 +80,9 @@ export default async function handler(req) {
     {
       status: failed.length === results.length ? 503 : 200,
       headers: {
-        "Cache-Control": "public,max-age=300",
-        "Netlify-CDN-Cache-Control": failed.length
-          ? "public,s-maxage=60"
-          : "public,s-maxage=1800,stale-while-revalidate=3600",
+        "Cache-Control": "no-store, max-age=0",
+        "Netlify-CDN-Cache-Control": "no-store",
+        "CDN-Cache-Control": "no-store",
       },
     },
   );

@@ -18,7 +18,7 @@ git init -q -b main "$tmp"
 git -C "$tmp" remote add origin "$remote"
 refs=$(git_remote ls-remote origin)
 if [[ -n "$refs" ]]; then echo "El repositorio ya tiene contenido. Se cancela la publicación sin sobrescribirlo."; exit 1; fi
-files=(.gitignore Cargo.toml Cargo.lock rust-toolchain.toml package.json package-lock.json netlify.toml README.md dev.mjs build.sh publicar.sh src/lib.rs src/skills.txt tests/jobs.test.mjs netlify/functions/jobs.mjs web/{app.js,index.html,map.js,mark.svg,style.css})
+files=(.gitignore Cargo.toml Cargo.lock rust-toolchain.toml package.json package-lock.json netlify.toml README.md dev.mjs build.sh publicar.sh src/lib.rs src/skills.txt tests/jobs.test.mjs netlify/functions/jobs.mjs web/{app.js,linkedin.js,index.html,map.js,mark.svg,style.css})
 for f in "${files[@]}"; do
   [[ -f "$f" && ! -L "$f" ]] || { echo "Falta un archivo del proyecto: $f"; exit 1; }
   install -D -m 644 "$f" "$tmp/$f"

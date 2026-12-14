@@ -565,3 +565,85 @@ dialog::backdrop {
     padding: 1px 4px;
   }
 }
+.linkedin,
+#refresh {
+  color: #095ea9;
+  border: 1px solid #a1bedb;
+  border-radius: 11px;
+  min-height: 46px;
+  padding: 8px 14px;
+}
+.linkedin:hover {
+  background: #edf6ff;
+  color: #084b86;
+}
+#linked,
+#openLinked {
+  margin-top: 12px;
+  width: 100%;
+}
+.topActions,
+#actions,
+.pair {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+#actions[hidden] {
+  display: none;
+}
+#refresh {
+  color: var(--green);
+  border-color: #9bbfb6;
+}
+#back {
+  margin-top: 0;
+}
+.dismiss {
+  float: right;
+}
+#linkedinDialog {
+  max-height: 90dvh;
+  overscroll-behavior: contain;
+}
+#linkedinDialog p {
+  font-size: 14px;
+}
+#linkedinDialog summary {
+  cursor: pointer;
+  font-weight: 750;
+  color: var(--green);
+}
+#linkedinDialog details {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.pair > div {
+  flex: 1;
+  min-width: 134px;
+}
+.pair select {
+  width: 100%;
+  font: inherit;
+  font-size: 14px;
+  background: white;
+  color: inherit;
+  padding: 10px 6px;
+  border: 1px solid #d5dfdc;
+  border-radius: 9px;
+}
+#score {
+  font-weight: 700;
+  color: var(--green);
+}
+@media (max-width: 600px) {
+  #actions,
+  #actions button {
+    width: 100%;
+  }
+  #linkedinDialog {
+    padding: 18px;
+  }
+}

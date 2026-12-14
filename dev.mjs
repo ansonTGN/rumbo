@@ -4,7 +4,7 @@ import handler from "./netlify/functions/jobs.mjs";
 http
   .createServer(async (req, res) => {
     try {
-      if (req.url === "/.netlify/functions/jobs") {
+      if (req.url.split("?")[0] === "/.netlify/functions/jobs") {
         const r = await handler(
           new Request("http://localhost" + req.url, { method: req.method }),
         );

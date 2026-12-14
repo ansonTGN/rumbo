@@ -111,7 +111,10 @@
               </div>
             </fieldset>
             <button class="primary" id="go">
-              <i data-lucide="search"></i> Buscar ofertas
+              <i data-lucide="search"></i> Buscar ofertas ahora
+            </button>
+            <button class="linkedin" id="linked">
+              <i data-lucide="external-link"></i> Buscar en LinkedIn
             </button>
           </article>
         </div>
@@ -139,11 +142,21 @@
         </aside>
       </section>
       <section id="results" hidden>
-        <button id="back">
-          <i data-lucide="arrow-left"></i>Editar búsqueda
-        </button>
+        <div class="topActions">
+          <button id="back">
+            <i data-lucide="arrow-left"></i>Editar búsqueda
+          </button>
+          <div id="actions">
+            <button id="refresh">
+              <i data-lucide="refresh-cw"></i>Actualizar ofertas
+            </button>
+            <button class="linkedin" id="linkedResults">
+              <i data-lucide="external-link"></i>Buscar en LinkedIn
+            </button>
+          </div>
+        </div>
         <h2 id="heading"></h2>
-        <p id="info"></p>
+        <p id="info" role="status"></p>
         <div id="filters">
           <input
             type="search"
@@ -159,6 +172,75 @@
         <button id="more" class="pick">Ver más ofertas</button>
       </section>
     </main>
+    <dialog id="linkedinDialog" aria-labelledby="linkedinTitle">
+      <button class="dismiss" id="closeLinked" aria-label="Cerrar">
+        <i data-lucide="x"></i>
+      </button>
+      <h2 id="linkedinTitle">Buscar en LinkedIn</h2>
+      <p>
+        Revisa los términos sugeridos. Al abrir LinkedIn se enviarán solo los
+        filtros que ves aquí. Tu PDF se queda en el dispositivo.
+      </p>
+      <label for="liQuery">Puesto o competencias</label>
+      <div class="field">
+        <input
+          id="liQuery"
+          maxlength="300"
+          placeholder="Analista de datos OR SAP"
+        />
+      </div>
+      <label for="liPlace">Ubicación</label>
+      <div class="field">
+        <input
+          id="liPlace"
+          maxlength="150"
+          list="cities"
+          placeholder="Ciudad o país"
+        />
+      </div>
+      <datalist id="cities"></datalist>
+      <div class="pair">
+        <div>
+          <label for="liMode">Modalidad</label
+          ><select id="liMode">
+            <option value="">Todas</option>
+            <option>Remoto</option>
+            <option>Híbrido</option>
+            <option>Presencial</option>
+          </select>
+        </div>
+        <div>
+          <label for="period">Publicación</label
+          ><select id="period">
+            <option value="86400">Últimas 24 h</option>
+            <option value="604800" selected>Última semana</option>
+            <option value="2592000">Último mes</option>
+            <option value="">Cualquier fecha</option>
+          </select>
+        </div>
+      </div>
+      <button id="openLinked" class="linkedin">
+        Ver ofertas en LinkedIn <i data-lucide="external-link"></i>
+      </button>
+      <p id="liHint" role="status">
+        Se abrirá una pestaña con las más recientes primero.
+      </p>
+      <details id="evaluate">
+        <summary>Comparar una oferta con mi perfil</summary>
+        <p>
+          Copia el título en la primera línea y pega la descripción debajo. Se
+          utilizarán las competencias y el puesto de Rumbo.
+        </p>
+        <textarea
+          id="ad"
+          rows="5"
+          maxlength="30000"
+          aria-label="Título y descripción de la oferta"
+        ></textarea>
+        <button id="compare" class="pick">Calcular afinidad</button>
+        <p role="status" id="score"></p>
+      </details>
+    </dialog>
     <dialog id="guide">
       <button id="close" aria-label="Cerrar"><i data-lucide="x"></i></button>
       <h2>Cómo funciona Rumbo</h2>
@@ -176,8 +258,16 @@
       <p>
         <strong>3. Explora las ofertas.</strong> Consultamos Applus IDIADA, SGS
         y Bosch en España, y los portales internacionales de Cabify, Elastic,
-        Canonical y Grafana Labs. La cobertura es parcial y los datos pueden
-        estar en caché.
+        Canonical y Grafana Labs. Cada pulsación de Buscar ofertas ahora o
+        Actualizar ofertas vuelve a consultar estas fuentes. La hora indica la
+        consulta, no la fecha de publicación. La cobertura es parcial.
+      </p>
+      <p>
+        <strong>LinkedIn.</strong> Elige una ubicación y revisa la búsqueda
+        sugerida. OR permite buscar cualquiera de los términos. Los resultados
+        se abren en LinkedIn, que puede solicitar iniciar sesión o ajustar los
+        filtros. Para valorar una oferta, vuelve al mismo cuadro y pega su texto
+        en Comparar una oferta con mi perfil.
       </p>
       <p>
         <strong>4. Interpreta la afinidad.</strong> Los agentes usan reglas
